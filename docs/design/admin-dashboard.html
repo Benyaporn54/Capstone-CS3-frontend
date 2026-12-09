@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<title>planIT · แดชบอร์ด Admin / Staff (Design)</title>
+<!--
+  DESIGN-DASHBOARD-PAGE — หน้า Dashboard สำหรับ Admin และ Staff
+  - Standalone design mock. Mock data only. No API call.
+  - Tokens copied 1:1 from src/app/globals.css (no new colors / sizes).
+  - Fonts = same stack as src/app/layout.tsx (Inter + IBM Plex Sans Thai, 400/500/600).
+  - Icons = lucide (same set as lucide-react), inlined as one SVG sprite.
+  - Role switch below is a design preview only. Real app must check role on server.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" />
+<style>
+  /* ---------- Color tokens (Light) — copy of globals.css ---------- */
+  :root {
+    --bg: #ffffff;
+    --surface: #fafafa;
+    --hover: #f2f2f3;
+    --border: #e6e6e8;
+    --border-strong: #8b8b93;
+    --fg: #1a1a1c;
+    --fg-muted: #6b6b72;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-fg: #ffffff;
+    --accent-soft: #eff4ff;
+    --signature: #e86a00;
+    --signature-text: #b34a00;
+    --signature-soft: #fff3e8;
+    --success: #15803d;
+    --success-soft: #ecfdf3;
+    --warning: #b45309;
+    --warning-soft: #fffbeb;
+    --error: #c81e1e;
+    --error-soft: #fef2f2;
+    --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.08);
+    /* Figma "Mismatch banner" border (Planner 811:696). Dark falls back to --border. */
+    --warning-border: #f0c98a;
+
+    /* typography — copy of @theme in globals.css */
+    --font-sans: "Inter", "IBM Plex Sans Thai", system-ui, sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+  /* ---------- Color tokens (Dark) — copy of globals.css ---------- */
+  .dark {
+    --bg: #0f1011;
+    --surface: #17181a;
+    --hover: #1f2023;
+    --border: #2a2b2f;
+    --border-strong: #6c6d75;
+    --fg: #ededef;
+    --fg-muted: #9a9aa3;
+    --accent: #5b8def;
+    --accent-hover: #7ba4f4;
+    --accent-fg: #0f1011;
+    --accent-soft: #17223b;
+    --signature: #f5851f;
+    --signature-text: #ffa559;
+    --signature-soft: #2e1d0e;
+    --success: #4ade80;
+    --success-soft: #10261a;
+    --warning: #fbbf24;
+    --warning-soft: #2a2110;
+    --error: #f87171;
+    --error-soft: #2b1414;
+    --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --warning-border: var(--border);
+  }
+
+  /* ---------- Text styles (text-h1 … text-caption) ---------- */
+  .text-h1 { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+  .text-h2 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+  .text-h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
+  .text-body-lg { font-size: 16px; line-height: 26px; }
+  .text-body { font-size: 14px; line-height: 22px; }
+  .text-label { font-size: 13px; line-height: 20px; font-weight: 500; }
+  .text-caption { font-size: 12px; line-height: 18px; }
+  .medium { font-weight: 500; }
+  .semibold { font-weight: 600; }
+  .regular { font-weight: 400; }
+  .muted { color: var(--fg-muted); }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px; line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .icon { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-14 { width: 14px; height: 14px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Navbar (Figma planIT/Navbar 807:298) ---------- */
+  .navbar {
+    display: flex; align-items: center; gap: 24px;
+    height: 57px; padding: 0 40px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .navbar__logo { display: flex; align-items: center; height: 26px; }
+  .navbar__logo img { height: 26px; width: auto; display: block; }
+  .navbar__links { display: flex; gap: 4px; height: 100%; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .navbar__link {
+    display: flex; align-items: center; height: 100%; padding: 0 12px;
+    color: var(--fg-muted); white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .navbar__link:hover { color: var(--fg); }
+  .navbar__link[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .navbar__actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; background: transparent; border-radius: var(--radius-md); cursor: pointer; color: var(--fg);
+  }
+  .icon-btn:hover { background: var(--hover); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 9999px; background: var(--hover);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; line-height: 16px; font-weight: 500; color: var(--fg);
+  }
+
+  /* ---------- Layout ---------- */
+  .main { padding: 40px 40px 64px; display: flex; flex-direction: column; gap: 32px; max-width: 1280px; margin: 0 auto; }
+  .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .page-header__title { display: flex; flex-direction: column; gap: 4px; }
+  .page-header__actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+  /* ---------- Buttons (src/components/ui/Button.tsx) ---------- */
+  .btn {
+    height: 36px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: var(--radius-md); font-size: 14px; line-height: 22px; font-weight: 500;
+    border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background-color .15s;
+  }
+  .btn--primary { background: var(--accent); color: var(--accent-fg); }
+  .btn--primary:hover { background: var(--accent-hover); }
+  .btn--secondary { background: var(--bg); color: var(--fg); border-color: var(--border); }
+  .btn--secondary:hover { background: var(--hover); }
+  .btn--ghost { background: transparent; color: var(--fg); }
+  .btn--ghost:hover { background: var(--hover); }
+  .btn--sm { height: 32px; padding: 0 12px; font-size: 13px; line-height: 20px; }
+
+  /* ---------- Segmented (role preview) ---------- */
+  .segmented { display: inline-flex; padding: 2px; gap: 2px; background: var(--hover); border-radius: var(--radius-md); }
+  .segmented button {
+    border: 0; background: transparent; color: var(--fg-muted); cursor: pointer;
+    height: 28px; padding: 0 12px; border-radius: var(--radius-sm);
+    font-size: 13px; line-height: 20px; font-weight: 500;
+  }
+  .segmented button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 1px var(--border); }
+
+  /* ---------- Card (border, no shadow) ---------- */
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .card__head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .card__head-title { display: flex; align-items: center; gap: 8px; }
+  .card__body { padding: 16px 20px; }
+  .link-more { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 13px; line-height: 20px; font-weight: 500; }
+  .link-more:hover { color: var(--fg); }
+
+  /* ---------- Stat tiles ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .stat { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .stat__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--fg-muted); }
+  .stat__foot { color: var(--fg-muted); }
+
+  /* ---------- Badges (rounded-sm) / chips (full) ---------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--radius-sm);
+    font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap;
+  }
+  .badge--accent { background: var(--accent-soft); color: var(--accent); }
+  .badge--signature { background: var(--signature-soft); color: var(--signature-text); }
+  .badge--success { background: var(--success-soft); color: var(--success); }
+  .badge--warning { background: var(--warning-soft); color: var(--warning); }
+  .badge--error { background: var(--error-soft); color: var(--error); }
+  .badge--muted { background: var(--hover); color: var(--fg-muted); }
+  .chip { display: inline-flex; padding: 2px 10px; border-radius: 9999px; font-size: 12px; line-height: 18px; font-weight: 500; }
+
+  /* ---------- Review queue ---------- */
+  .review-list { list-style: none; margin: 0; padding: 0; }
+  .review { display: flex; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .review:last-child { border-bottom: 0; }
+  .review__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .review__title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .review__text { color: var(--fg); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .review__actions { display: flex; align-items: flex-start; gap: 8px; }
+  .stars { display: inline-flex; gap: 2px; color: var(--signature); }
+  .stars .icon { width: 14px; height: 14px; fill: currentColor; stroke-width: 0; }
+  .stars .off { color: var(--border); }
+
+  /* ---------- Table ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 20px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--surface); color: var(--fg-muted); font-size: 12px; line-height: 18px; font-weight: 500; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  .code { font-weight: 500; }
+
+  /* ---------- Banner (Figma Mismatch banner) ---------- */
+  .banner {
+    display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px;
+    background: var(--warning-soft); border: 1px solid var(--warning-border); border-radius: var(--radius-lg);
+  }
+  .banner .icon { color: var(--warning); margin-top: 2px; }
+  .banner__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .banner a { color: var(--fg); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ---------- Track distribution (Figma Credit summary + Progress) ---------- */
+  .summary { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .summary__total { display: flex; align-items: center; justify-content: space-between; }
+  .bars { list-style: none; margin: 0; padding: 4px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .bar { display: flex; flex-direction: column; gap: 4px; }
+  .bar__row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px; }
+  .bar__row span:last-child { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .progress { height: 6px; border-radius: 9999px; background: var(--hover); overflow: hidden; }
+  .progress__fill { height: 100%; border-radius: 9999px; background: var(--accent); }
+  .progress__fill--muted { background: var(--border-strong); }
+
+  /* ---------- Activity / users list ---------- */
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .list li:last-child { border-bottom: 0; }
+  .list__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .list__main p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- Footer ---------- */
+  .footer { border-top: 1px solid var(--border); padding: 24px 40px; color: var(--fg-muted); }
+
+  /* ---------- Role visibility (UI only — server must enforce) ---------- */
+  [data-role="staff"] [data-admin-only] { display: none !important; }
+  [data-role="admin"] [data-staff-only] { display: none !important; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px)  { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .navbar { padding: 0 16px; gap: 12px; }
+    .main { padding: 24px 16px 48px; }
+    .footer { padding: 24px 16px; }
+    .stats { grid-template-columns: minmax(0, 1fr); }
+    .review { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body data-role="admin">
+
+<!-- lucide icons (ISC) — one sprite, reused via <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+</svg>
+
+<!-- ===== Navbar ===== -->
+<header class="navbar">
+  <a class="navbar__logo" href="#" aria-label="planIT หน้าแรก">
+    <img src="../../public/logo.png" alt="planIT" width="65" height="26" />
+  </a>
+  <nav class="navbar__links text-body medium" aria-label="เมนูผู้ดูแลระบบ">
+    <a class="navbar__link" href="#" aria-current="page">ภาพรวม</a>
+    <a class="navbar__link" href="#">รายวิชา</a>
+    <a class="navbar__link" href="#">Track</a>
+    <a class="navbar__link" href="#">รีวิว</a>
+    <a class="navbar__link" href="#" data-admin-only>ผู้ใช้และสิทธิ์</a>
+  </nav>
+  <div class="navbar__actions">
+    <span class="badge badge--accent" data-admin-only>Admin</span>
+    <span class="badge badge--muted" data-staff-only>Staff</span>
+    <button class="icon-btn" type="button" id="theme-toggle" aria-label="สลับธีมสว่าง/มืด" aria-pressed="false">
+      <svg class="icon"><use href="#i-sun"/></svg>
+    </button>
+    <span class="avatar" aria-hidden="true" id="avatar">AD</span>
+  </div>
+</header>
+
+<!-- ===== Main ===== -->
+<main class="main">
+
+  <!-- Page header -->
+  <section class="page-header" aria-labelledby="page-title">
+    <div class="page-header__title">
+      <h1 class="text-h1" id="page-title">ภาพรวมระบบ</h1>
+      <p class="text-body muted" data-admin-only>จัดการรายวิชา Track รีวิว และสิทธิ์ผู้ใช้ ของหลักสูตร IT 2567</p>
+      <p class="text-body muted" data-staff-only>จัดการรายวิชา Track และตรวจรีวิว ของหลักสูตร IT 2567</p>
+    </div>
+    <div class="page-header__actions">
+      <div class="segmented" role="group" aria-label="ตัวอย่างมุมมอง (Design preview)">
+        <button type="button" data-set-role="admin" aria-pressed="true">Admin</button>
+        <button type="button" data-set-role="staff" aria-pressed="false">Staff</button>
+      </div>
+      <button class="btn btn--secondary" type="button">
+        <svg class="icon"><use href="#i-route"/></svg>เพิ่ม Track
+      </button>
+      <button class="btn btn--primary" type="button">
+        <svg class="icon"><use href="#i-plus"/></svg>เพิ่มรายวิชา
+      </button>
+    </div>
+  </section>
+
+  <!-- Stat tiles -->
+  <section class="stats" aria-label="สรุปตัวเลข">
+    <article class="card stat">
+      <div class="stat__top"><span class="text-label">รายวิชาทั้งหมด</span><svg class="icon"><use href="#i-book"/></svg></div>
+      <p class="text-h2">128</p>
+      <p class="stat__foot text-caption">เปิดสอนภาคนี้ 46 วิชา</p>
+    </article>
+    <article class="card stat">
+      <div class="stat__top"><span class="text-label">Track</span><svg class="icon"><use href="#i-route"/></svg></div>
+      <p class="text-h2">8</p>
+      <p class="stat__foot text-caption">ผูกรายวิชาครบ 6 / 8 Track</p>
+    </article>
+    <article class="card stat">
+      <div class="stat__top"><span class="text-label">รีวิวรอตรวจ</span><svg class="icon"><use href="#i-message"/></svg></div>
+      <p class="text-h2">12</p>
+      <p class="stat__foot text-caption"><span class="badge badge--warning"><svg class="icon icon-14"><use href="#i-warning"/></svg>ถูกรายงาน 3 รีวิว</span></p>
+    </article>
+    <article class="card stat" data-admin-only>
+      <div class="stat__top"><span class="text-label">ผู้ใช้งาน</span><svg class="icon"><use href="#i-users"/></svg></div>
+      <p class="text-h2">1,240</p>
+      <p class="stat__foot text-caption">นักศึกษา 1,226 · Staff 12 · Admin 2</p>
+    </article>
+    <article class="card stat" data-staff-only>
+      <div class="stat__top"><span class="text-label">ตรวจแล้ววันนี้</span><svg class="icon"><use href="#i-check"/></svg></div>
+      <p class="text-h2">9</p>
+      <p class="stat__foot text-caption">โดยคุณ · อนุมัติ 8 · ซ่อน 1</p>
+    </article>
+  </section>
+
+  <div class="grid">
+    <!-- Left column -->
+    <div class="col">
+
+      <!-- Review queue -->
+      <section class="card" aria-labelledby="reviews-title">
+        <div class="card__head">
+          <div class="card__head-title">
+            <h2 class="text-h3" id="reviews-title">รีวิวรอตรวจสอบ</h2>
+            <span class="chip badge--muted">12</span>
+          </div>
+          <a class="link-more" href="#">ดูทั้งหมด<svg class="icon icon-14"><use href="#i-chevron-right"/></svg></a>
+        </div>
+        <ul class="review-list">
+          <li class="review">
+            <div class="review__body">
+              <div class="review__title">
+                <span class="text-body medium">INT 201</span>
+                <span class="text-body">Client-Side Web Programming</span>
+                <span class="badge badge--error"><svg class="icon icon-14"><use href="#i-warning"/></svg>ถูกรายงาน 2 ครั้ง</span>
+              </div>
+              <div class="stars" role="img" aria-label="ให้คะแนน 2 จาก 5">
+                <svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon off"><use href="#i-star"/></svg><svg class="icon off"><use href="#i-star"/></svg><svg class="icon off"><use href="#i-star"/></svg>
+              </div>
+              <p class="review__text text-body">เนื้อหาเยอะมาก งานกลุ่มหนัก ควรเตรียมพื้นฐาน JavaScript มาก่อนลง ไม่อย่างนั้นจะตามไม่ทันตั้งแต่สัปดาห์ที่ 3</p>
+              <p class="text-caption muted">นักศึกษาปี 3 · 2 ชั่วโมงที่แล้ว</p>
+            </div>
+            <div class="review__actions">
+              <button class="btn btn--secondary btn--sm" type="button">ซ่อน</button>
+              <button class="btn btn--primary btn--sm" type="button"><svg class="icon icon-14"><use href="#i-check"/></svg>อนุมัติ</button>
+            </div>
+          </li>
+          <li class="review">
+            <div class="review__body">
+              <div class="review__title">
+                <span class="text-body medium">INT 305</span>
+                <span class="text-body">Data Warehouse</span>
+              </div>
+              <div class="stars" role="img" aria-label="ให้คะแนน 5 จาก 5">
+                <svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg>
+              </div>
+              <p class="review__text text-body">อาจารย์สอนเข้าใจง่าย ได้ลองทำ dashboard จริง เหมาะกับคนที่สนใจสาย Data Analyst</p>
+              <p class="text-caption muted">นักศึกษาปี 4 · 5 ชั่วโมงที่แล้ว</p>
+            </div>
+            <div class="review__actions">
+              <button class="btn btn--secondary btn--sm" type="button">ซ่อน</button>
+              <button class="btn btn--primary btn--sm" type="button"><svg class="icon icon-14"><use href="#i-check"/></svg>อนุมัติ</button>
+            </div>
+          </li>
+          <li class="review">
+            <div class="review__body">
+              <div class="review__title">
+                <span class="text-body medium">INT 102</span>
+                <span class="text-body">Computer Programming I</span>
+              </div>
+              <div class="stars" role="img" aria-label="ให้คะแนน 4 จาก 5">
+                <svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon off"><use href="#i-star"/></svg>
+              </div>
+              <p class="review__text text-body">แลปทุกสัปดาห์ช่วยให้ฝึกเขียนโค้ดได้ดี แต่สอบปลายภาคยากกว่าแบบฝึกหัดพอสมควร</p>
+              <p class="text-caption muted">นักศึกษาปี 1 · เมื่อวาน</p>
+            </div>
+            <div class="review__actions">
+              <button class="btn btn--secondary btn--sm" type="button">ซ่อน</button>
+              <button class="btn btn--primary btn--sm" type="button"><svg class="icon icon-14"><use href="#i-check"/></svg>อนุมัติ</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Recently edited courses -->
+      <section class="card" aria-labelledby="courses-title">
+        <div class="card__head">
+          <h2 class="text-h3" id="courses-title">รายวิชาที่แก้ไขล่าสุด</h2>
+          <a class="link-more" href="#">จัดการรายวิชา<svg class="icon icon-14"><use href="#i-chevron-right"/></svg></a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">รายวิชาที่แก้ไขล่าสุด 5 รายการ</caption>
+            <thead>
+              <tr>
+                <th scope="col">รหัสวิชา</th>
+                <th scope="col">ชื่อวิชา</th>
+                <th scope="col" class="num">หน่วยกิต</th>
+                <th scope="col">สถานะ</th>
+                <th scope="col">แก้ไขโดย</th>
+              </tr>
+            </thead>
+            <tbody class="text-body">
+              <tr>
+                <td class="code">INT 201</td><td>Client-Side Web Programming</td><td class="num">3</td>
+                <td><span class="badge badge--success"><svg class="icon icon-14"><use href="#i-check"/></svg>เผยแพร่</span></td>
+                <td class="muted">Staff · 10 นาทีที่แล้ว</td>
+              </tr>
+              <tr>
+                <td class="code">INT 305</td><td>Data Warehouse</td><td class="num">3</td>
+                <td><span class="badge badge--muted">ฉบับร่าง</span></td>
+                <td class="muted">Staff · 1 ชั่วโมงที่แล้ว</td>
+              </tr>
+              <tr>
+                <td class="code">INT 340</td><td>Cloud Computing</td><td class="num">3</td>
+                <td><span class="badge badge--warning"><svg class="icon icon-14"><use href="#i-warning"/></svg>ยังไม่ผูก Track</span></td>
+                <td class="muted">Admin · 3 ชั่วโมงที่แล้ว</td>
+              </tr>
+              <tr>
+                <td class="code">GEN 101</td><td>Physical Education</td><td class="num">1</td>
+                <td><span class="badge badge--success"><svg class="icon icon-14"><use href="#i-check"/></svg>เผยแพร่</span></td>
+                <td class="muted">Staff · เมื่อวาน</td>
+              </tr>
+              <tr>
+                <td class="code">INT 450</td><td>IT Project I</td><td class="num">3</td>
+                <td><span class="badge badge--success"><svg class="icon icon-14"><use href="#i-check"/></svg>เผยแพร่</span></td>
+                <td class="muted">Admin · 2 วันที่แล้ว</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right column (Aside) -->
+    <aside class="col" aria-label="ข้อมูลเสริม">
+
+      <div class="banner" role="status">
+        <svg class="icon"><use href="#i-warning"/></svg>
+        <div class="banner__text">
+          <p class="text-label">มี 3 รายวิชายังไม่ได้ผูก Track</p>
+          <p class="text-caption muted">นักศึกษาจะไม่เห็นวิชานี้ในหน้า Track · <a href="#">ตรวจสอบ</a></p>
+        </div>
+      </div>
+
+      <!-- Students per track -->
+      <section class="card summary" aria-labelledby="track-title">
+        <div class="summary__total">
+          <h2 class="text-label muted" id="track-title">นักศึกษาตาม Track</h2>
+          <p class="text-h3">1,226 <span class="text-caption muted regular">คน</span></p>
+        </div>
+        <ul class="bars">
+          <li class="bar"><div class="bar__row"><span>Frontend Developer</span><span>312</span></div><div class="progress"><div class="progress__fill" style="width:25.4%"></div></div></li>
+          <li class="bar"><div class="bar__row"><span>Backend Developer</span><span>268</span></div><div class="progress"><div class="progress__fill" style="width:21.9%"></div></div></li>
+          <li class="bar"><div class="bar__row"><span>UX/UI Designer</span><span>201</span></div><div class="progress"><div class="progress__fill" style="width:16.4%"></div></div></li>
+          <li class="bar"><div class="bar__row"><span>Data Analyst</span><span>174</span></div><div class="progress"><div class="progress__fill" style="width:14.2%"></div></div></li>
+          <li class="bar"><div class="bar__row"><span>Network Engineer</span><span>98</span></div><div class="progress"><div class="progress__fill" style="width:8%"></div></div></li>
+          <li class="bar"><div class="bar__row"><span>Database Administrator</span><span>85</span></div><div class="progress"><div class="progress__fill" style="width:6.9%"></div></div></li>
+          <li class="bar"><div class="bar__row"><span class="muted">ยังไม่เลือก Track</span><span>88</span></div><div class="progress"><div class="progress__fill progress__fill--muted" style="width:7.2%"></div></div></li>
+        </ul>
+      </section>
+
+      <!-- Users & roles (Admin only) -->
+      <section class="card" aria-labelledby="users-title" data-admin-only>
+        <div class="card__head">
+          <div class="card__head-title"><svg class="icon"><use href="#i-lock"/></svg><h2 class="text-h3" id="users-title">ผู้ใช้และสิทธิ์</h2></div>
+          <a class="link-more" href="#">จัดการ<svg class="icon icon-14"><use href="#i-chevron-right"/></svg></a>
+        </div>
+        <ul class="list">
+          <li><span class="avatar" aria-hidden="true">AD</span><div class="list__main"><p class="text-body medium">ผู้ดูแลระบบ</p><p class="text-caption muted">Admin · 2 บัญชี</p></div><span class="badge badge--accent">Admin</span></li>
+          <li><span class="avatar" aria-hidden="true">ST</span><div class="list__main"><p class="text-body medium">เจ้าหน้าที่หลักสูตร</p><p class="text-caption muted">Staff · 12 บัญชี</p></div><span class="badge badge--muted">Staff</span></li>
+          <li><span class="avatar" aria-hidden="true">+</span><div class="list__main"><p class="text-body medium">คำขอสิทธิ์ Staff</p><p class="text-caption muted">รออนุมัติ 1 คำขอ</p></div><span class="badge badge--signature">ใหม่</span></li>
+        </ul>
+      </section>
+
+      <!-- Activity log -->
+      <section class="card" aria-labelledby="activity-title">
+        <div class="card__head">
+          <h2 class="text-h3" id="activity-title"><span data-admin-only>กิจกรรมล่าสุด</span><span data-staff-only>กิจกรรมของฉัน</span></h2>
+        </div>
+        <ul class="list">
+          <li><div class="list__main"><p class="text-body">แก้ไขรายวิชา INT 201</p><p class="text-caption muted">Staff · 10 นาทีที่แล้ว</p></div></li>
+          <li><div class="list__main"><p class="text-body">อนุมัติรีวิว 4 รายการ</p><p class="text-caption muted">Staff · 1 ชั่วโมงที่แล้ว</p></div></li>
+          <li data-admin-only><div class="list__main"><p class="text-body">เปลี่ยนสิทธิ์ผู้ใช้เป็น Staff</p><p class="text-caption muted">Admin · 3 ชั่วโมงที่แล้ว</p></div></li>
+          <li><div class="list__main"><p class="text-body">เพิ่มวิชาเข้า Track Data Analyst</p><p class="text-caption muted">Staff · เมื่อวาน</p></div></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <p class="text-caption">planIT · Capstone Project คณะเทคโนโลยีสารสนเทศ มจธ.</p>
+</footer>
+
+<script>
+  // Design preview only. Real app: role comes from server session; server must block staff from admin routes/APIs.
+  (function () {
+    var body = document.body;
+    var avatar = document.getElementById('avatar');
+    document.querySelectorAll('[data-set-role]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var role = btn.getAttribute('data-set-role') === 'staff' ? 'staff' : 'admin';
+        body.setAttribute('data-role', role);
+        avatar.textContent = role === 'staff' ? 'ST' : 'AD';
+        document.querySelectorAll('[data-set-role]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+      });
+    });
+    var toggle = document.getElementById('theme-toggle');
+    toggle.addEventListener('click', function () {
+      var dark = document.documentElement.classList.toggle('dark');
+      toggle.setAttribute('aria-pressed', String(dark));
+    });
+  })();
+</script>
+</body>
+</html>
