@@ -14,6 +14,9 @@ type CourseDetailActionsProps = {
   courseId: number;
   courseCode: string;
   courseName: string;
+  reviewerRealName: string;
+  reviewerDisplayName: string | null;
+  displayNameLoadFailed: boolean;
   initialSaved: boolean;
   canSave: boolean;
   savedStatusAvailable: boolean;
@@ -24,6 +27,9 @@ export default function CourseDetailActions({
   courseId,
   courseCode,
   courseName,
+  reviewerRealName,
+  reviewerDisplayName,
+  displayNameLoadFailed,
   initialSaved,
   canSave,
   savedStatusAvailable,
@@ -157,6 +163,9 @@ export default function CourseDetailActions({
         isOpen={reviewOpen}
         courseCode={courseCode}
         courseName={courseName}
+        reviewerRealName={reviewerRealName}
+        reviewerDisplayName={reviewerDisplayName}
+        displayNameLoadFailed={displayNameLoadFailed}
         onClose={closeReview}
         onSubmitted={() => {
           showToast(`ส่งรีวิว ${courseCode} แล้ว`);

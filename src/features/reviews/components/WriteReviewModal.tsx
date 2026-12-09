@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
 import { Info, Loader2, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import StarRating from "@/components/ui/StarRating";
+import Switch from "@/components/ui/Switch";
 import TextArea from "@/components/ui/TextArea";
 import { REVIEW_COMMENT_MAX_LENGTH } from "@/types/review";
 import { createReviewAction } from "../actions";
@@ -12,6 +14,9 @@ type WriteReviewModalProps = {
   isOpen: boolean;
   courseCode: string;
   courseName: string;
+  reviewerRealName: string;
+  reviewerDisplayName: string | null;
+  displayNameLoadFailed: boolean;
   onClose: () => void;
   onSubmitted: () => void;
   /** session หมดอายุ → ให้ผู้เรียกพาไปหน้า login */
@@ -35,12 +40,16 @@ export default function WriteReviewModal({
   isOpen,
   courseCode,
   courseName,
+  reviewerRealName,
+  reviewerDisplayName,
+  displayNameLoadFailed,
   onClose,
   onSubmitted,
   onSignInRequired,
 }: WriteReviewModalProps) {
   const [ratings, setRatings] = useState<Ratings>(EMPTY_RATINGS);
   const [comment, setComment] = useState("");
+  const [useDisplayName, setUseDisplayName] = useState(false);
   const [showRatingErrors, setShowRatingErrors] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -89,10 +98,12 @@ export default function WriteReviewModal({
       const result = await createReviewAction(courseCode, {
         ...ratings,
         comment,
+        useDisplayName,
       });
       if (result.ok) {
         setRatings(EMPTY_RATINGS);
         setComment("");
+        setUseDisplayName(false);
         setShowRatingErrors(false);
         onSubmitted();
       } else if (result.signIn) {
@@ -166,6 +177,35 @@ export default function WriteReviewModal({
               helperText="1 = น้อย · 5 = เยอะมาก"
               errorMessage={missing(ratings.workloadRating)}
             />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Switch
+              label="Switch to display name"
+              checked={useDisplayName}
+              onChange={(event) => setUseDisplayName(event.target.checked)}
+              disabled={
+                pending || !reviewerDisplayName?.trim() || displayNameLoadFailed
+              }
+            />
+            <p className="text-caption text-fg-muted">
+              รีวิวนี้จะแสดงชื่อ:{" "}
+              <span className="text-fg">
+                {useDisplayName ? reviewerDisplayName : reviewerRealName}
+              </span>
+            </p>
+            {displayNameLoadFailed ? (
+              <p role="alert" className="text-caption text-error">
+                โหลด Display name ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง
+              </p>
+            ) : !reviewerDisplayName?.trim() ? (
+              <p className="text-caption text-fg-muted">
+                ยังไม่ได้ตั้ง Display name{" "}
+                <Link href="/profile" className="text-accent hover:underline">
+                  ไปที่หน้า Profile
+                </Link>
+              </p>
+            ) : null}
           </div>
 
           <TextArea

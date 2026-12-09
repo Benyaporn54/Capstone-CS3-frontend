@@ -55,7 +55,8 @@ export async function createReviewAction(
     !isRating(input.difficultyRating) ||
     !isRating(input.workloadRating) ||
     typeof input.comment !== "string" ||
-    input.comment.trim().length > REVIEW_COMMENT_MAX_LENGTH
+    input.comment.trim().length > REVIEW_COMMENT_MAX_LENGTH ||
+    typeof input.useDisplayName !== "boolean"
   ) {
     return { ok: false, message: "กรุณาให้คะแนนครบทั้ง 3 ด้าน" };
   }
