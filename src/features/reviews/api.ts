@@ -19,6 +19,7 @@ const USE_MOCK = process.env.USE_MOCK_API === "true";
 
 type ApiReview = {
   reviewId: number;
+  // The backend resolves this from the review's useDisplayName setting and the current user profile.
   displayName: string | null;
   overallRating: number;
   difficultyRating: number;
@@ -179,6 +180,7 @@ export async function createReview(
       difficultyRating: input.difficultyRating,
       workloadRating: input.workloadRating,
       comment: input.comment.trim() || null,
+      useDisplayName: input.useDisplayName,
     },
     { headers: authHeaders(token) },
   );

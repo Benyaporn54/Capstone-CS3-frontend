@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Star } from "lucide-react";
 import { auth } from "@/auth";
 import { ApiError } from "@/lib/api";
+import { getCurrentUserProfile } from "@/features/profile/api";
 import type { CourseDetail as CourseDetailType } from "@/types/course";
 import { getSavedCourses } from "@/features/saved-courses/api";
 import { getCourseByCode } from "../api";
@@ -44,7 +45,15 @@ export default async function CourseDetail({ params }: CourseDetailProps) {
 
   if (!course) notFound();
 
-  const token = (await auth())?.backendToken;
+  const session = await auth();
+  const token = session?.backendToken;
+  const reviewerRealName =
+    [session?.user.firstName, session?.user.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim() ||
+    session?.user.name ||
+    "นักศึกษา";
   let canSave = Boolean(token);
   let savedCourseIds: Set<number> | null = null;
   if (token) {
@@ -74,6 +83,17 @@ export default async function CourseDetail({ params }: CourseDetailProps) {
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) canSave = false;
       else console.error("Failed to load review status:", error);
+    }
+  }
+
+  let reviewerDisplayName: string | null = null;
+  let displayNameLoadFailed = false;
+  if (token && reviewStatus?.canReview) {
+    try {
+      reviewerDisplayName = (await getCurrentUserProfile(token)).displayName;
+    } catch (error) {
+      displayNameLoadFailed = true;
+      console.error("Failed to load display name on course detail:", error);
     }
   }
 
@@ -148,6 +168,9 @@ export default async function CourseDetail({ params }: CourseDetailProps) {
           courseId={course.id}
           courseCode={course.courseCode}
           courseName={course.nameEn}
+          reviewerRealName={reviewerRealName}
+          reviewerDisplayName={reviewerDisplayName}
+          displayNameLoadFailed={displayNameLoadFailed}
           reviewStatus={reviewStatus}
           initialSaved={savedCourseIds?.has(course.id) ?? false}
           canSave={canSave}

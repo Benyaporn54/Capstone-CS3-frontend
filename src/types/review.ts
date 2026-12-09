@@ -45,6 +45,7 @@ export type CreateReviewInput = {
   difficultyRating: number;
   workloadRating: number;
   comment: string;
+  useDisplayName: boolean;
 };
 
 export type CreateReviewResult =
