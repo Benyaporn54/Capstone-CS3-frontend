@@ -54,7 +54,7 @@ function UserMenu() {
   }
 
   if (session?.user) {
-    const name = session.user.displayName ?? session.user.name;
+    const name = session.user.name;
     return (
       <Link
         href="/profile"

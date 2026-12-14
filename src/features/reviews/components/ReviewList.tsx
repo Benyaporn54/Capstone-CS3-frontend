@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Info } from "lucide-react";
 import Button from "@/components/ui/Button";
 import type { CourseReviewPage, ReviewSort } from "@/types/review";
@@ -32,6 +32,8 @@ export default function ReviewList({
   const [reviews, setReviews] = useState(initialPage.reviews);
   const [page, setPage] = useState(initialPage.page);
   const [totalPages, setTotalPages] = useState(initialPage.totalPages);
+  const initialPageSignature = JSON.stringify({ initialPage, loadFailed });
+  const previousInitialPageSignature = useRef(initialPageSignature);
   const [error, setError] = useState<string | null>(
     loadFailed ? "โหลดรีวิวไม่สำเร็จ" : null,
   );
@@ -39,6 +41,17 @@ export default function ReviewList({
     null,
   );
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (previousInitialPageSignature.current === initialPageSignature) return;
+
+    previousInitialPageSignature.current = initialPageSignature;
+    setSort("latest");
+    setReviews(initialPage.reviews);
+    setPage(initialPage.page);
+    setTotalPages(initialPage.totalPages);
+    setError(loadFailed ? "โหลดรีวิวไม่สำเร็จ" : null);
+  }, [initialPage, initialPageSignature, loadFailed]);
 
   const load = (
     nextPage: number,
