@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard — Staff (R3) · planIT (SCRUM-260)</title>
+<!-- Design mock only. Mock data. Role checks must be enforced on the server. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-warning" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol></svg>
+<header class="navbar">
+  <a class="navbar__logo" href="index.html" aria-label="planIT"><img src="../../../public/logo.png" alt="planIT" width="65" height="26"></a>
+  <nav class="navbar__links text-body" aria-label="เมนู Staff"><a class="navbar__link" href="staff-dashboard-r3.html" aria-current="page">ภาพรวม</a><a class="navbar__link" href="staff-reviews.html">จัดการรีวิว</a><a class="navbar__link" href="#">จัดการรายวิชา</a></nav>
+  <div class="navbar__actions"><span class="badge badge--muted">Staff</span><button class="icon-btn" type="button" aria-label="สลับธีม"><svg class="icon " aria-hidden="true"><use href="#i-sun"/></svg></button><span class="avatar" aria-hidden="true">ST</span></div>
+</header>
+<main class="main">
+
+<section class="page-header">
+  <div class="page-header__title"><h1 class="text-h1">ภาพรวม</h1><p class="text-body muted">ตรวจรีวิวที่นักศึกษารายงาน ของหลักสูตร IT 2567 และจัดการรายวิชา</p></div>
+  <div class="row"><button class="btn btn--secondary" type="button" ><svg class="icon " aria-hidden="true"><use href="#i-route"/></svg>เพิ่ม Track</button><button class="btn btn--secondary" type="button" ><svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มรายวิชา</button><a class="btn btn--primary" href="staff-reviews.html" ><svg class="icon " aria-hidden="true"><use href="#i-flag"/></svg>ไปจัดการรีวิว</a></div>
+</section>
+<section class="stats" aria-label="สรุปตัวเลข">
+  <article class="card stat">
+  <div class="stat__top"><span class="text-label">รีวิวรอตรวจ</span><svg class="icon " aria-hidden="true"><use href="#i-flag"/></svg></div>
+  <p class="text-h2">12</p>
+  <p class="text-caption muted"><span class="badge badge--warning"><svg class="icon icon-14" aria-hidden="true"><use href="#i-clock"/></svg>เก่าสุด 2 วัน</span></p>
+</article>
+  <article class="card stat">
+  <div class="stat__top"><span class="text-label">ตรวจแล้ววันนี้</span><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></div>
+  <p class="text-h2">9</p>
+  <p class="text-caption muted">โดยคุณ · ไม่มีปัญหา 5 · ซ่อน 3 · ลบ 1</p>
+</article>
+  <article class="card stat">
+  <div class="stat__top"><span class="text-label">ซ่อนอยู่</span><svg class="icon " aria-hidden="true"><use href="#i-eye-off"/></svg></div>
+  <p class="text-h2">19</p>
+  <p class="text-caption muted">รอตัดสินใจ ยกเลิกซ่อน หรือ ลบ</p>
+</article>
+  <article class="card stat">
+  <div class="stat__top"><span class="text-label">ลบแล้ว (เดือนนี้)</span><svg class="icon " aria-hidden="true"><use href="#i-trash"/></svg></div>
+  <p class="text-h2">8</p>
+  <p class="text-caption muted">ทุกครั้งมีเหตุผลบันทึกไว้</p>
+</article>
+</section>
+<div class="grid">
+  <div class="col">
+    <section class="card">
+  <div class="card__head"><div class="card__title"><h2 class="text-h3">รีวิวที่ถูกรายงานล่าสุด</h2></div><a class="link-more" href="staff-reviews.html">ดูทั้งหมด<svg class="icon icon-14" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
+  <ul class="list"><li><div class="list__main"><p class="text-body"><span class="medium">INT 201</span> Client-Side Web Programming</p><p class="text-caption muted">ถูกรายงาน 3 ครั้ง · คำหยาบ/ไม่สุภาพ (2) · กล่าวหาบุคคล (1)</p></div><a class="link-more" href="staff-reviews.html">ตรวจสอบ<svg class="icon icon-14" aria-hidden="true"><use href="#i-chev"/></svg></a></li><li><div class="list__main"><p class="text-body"><span class="medium">INT 305</span> Data Warehouse</p><p class="text-caption muted">ถูกรายงาน 2 ครั้ง · สแปม/โฆษณา (2)</p></div><a class="link-more" href="staff-reviews.html">ตรวจสอบ<svg class="icon icon-14" aria-hidden="true"><use href="#i-chev"/></svg></a></li><li><div class="list__main"><p class="text-body"><span class="medium">INT 102</span> Computer Programming I</p><p class="text-caption muted">ถูกรายงาน 1 ครั้ง · ข้อมูลเท็จ (1)</p></div><a class="link-more" href="staff-reviews.html">ตรวจสอบ<svg class="icon icon-14" aria-hidden="true"><use href="#i-chev"/></svg></a></li></ul>
+</section>
+    <section class="card">
+  <div class="card__head"><div class="card__title"><h2 class="text-h3">รายวิชาที่แก้ไขล่าสุด</h2></div><a class="link-more" href="#">จัดการรายวิชา<svg class="icon icon-14" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
+  <div class="table-wrap"><table><caption class="sr-only">รายวิชาที่แก้ไขล่าสุด</caption><thead><tr><th scope="col">รหัสวิชา</th><th scope="col">ชื่อวิชา</th><th scope="col" class="num">หน่วยกิต</th><th scope="col">สถานะ</th><th scope="col">แก้ไขโดย</th></tr></thead><tbody class="text-body"><tr><td class="medium">INT 201</td><td>Client-Side Web Programming</td><td class="num">3</td><td><span class="badge badge--success"><svg class="icon icon-14" aria-hidden="true"><use href="#i-check"/></svg>เผยแพร่</span></td><td class="muted">staff01 · 10 นาทีที่แล้ว</td></tr><tr><td class="medium">INT 305</td><td>Data Warehouse</td><td class="num">3</td><td><span class="badge badge--muted">ฉบับร่าง</span></td><td class="muted">staff01 · 1 ชั่วโมงที่แล้ว</td></tr><tr><td class="medium">INT 340</td><td>Cloud Computing</td><td class="num">3</td><td><span class="badge badge--warning"><svg class="icon icon-14" aria-hidden="true"><use href="#i-warning"/></svg>ยังไม่ผูก Track</span></td><td class="muted">staff02 · 3 ชั่วโมงที่แล้ว</td></tr><tr><td class="medium">GEN 101</td><td>Physical Education</td><td class="num">1</td><td><span class="badge badge--success"><svg class="icon icon-14" aria-hidden="true"><use href="#i-check"/></svg>เผยแพร่</span></td><td class="muted">staff02 · เมื่อวาน</td></tr></tbody></table></div>
+</section>
+  </div>
+  <aside class="col" aria-label="ข้อมูลเสริม">
+    <section class="card">
+  <div class="card__head"><div class="card__title"><h2 class="text-h3">เหตุผลการรายงานที่พบบ่อย</h2></div></div>
+  <ul class="list"><li><div class="list__main"><p class="text-body">คำหยาบ/ไม่สุภาพ</p></div><span class="text-body medium">5</span></li><li><div class="list__main"><p class="text-body">สแปม/โฆษณา</p></div><span class="text-body medium">3</span></li><li><div class="list__main"><p class="text-body">ข้อมูลเท็จ</p></div><span class="text-body medium">2</span></li><li><div class="list__main"><p class="text-body">ข้อมูลส่วนตัว</p></div><span class="text-body medium">2</span></li></ul>
+</section>
+    <section class="card">
+  <div class="card__head"><div class="card__title"><h2 class="text-h3">กิจกรรมของฉัน</h2></div></div>
+  <ul class="list"><li><div class="list__main"><p class="text-body">ซ่อนรีวิว INT 201</p><p class="text-caption muted">เหตุผล: ใช้คำไม่สุภาพ · 10 นาทีที่แล้ว</p></div></li><li><div class="list__main"><p class="text-body">ไม่มีปัญหา: รีวิว INT 102</p><p class="text-caption muted">เหตุผล: เป็นความเห็นเรื่องปริมาณงาน · 1 ชั่วโมงที่แล้ว</p></div></li><li><div class="list__main"><p class="text-body">ลบรีวิว INT 305</p><p class="text-caption muted">เหตุผล: สแปมขายชีท · เมื่อวาน</p></div></li></ul>
+</section>
+  </aside>
+</div>
+</main>
+<footer class="footer"><p class="text-caption">planIT · Capstone Project คณะเทคโนโลยีสารสนเทศ มจธ.</p></footer>
+
+</body>
+</html>
