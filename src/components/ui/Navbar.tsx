@@ -10,11 +10,17 @@ import Avatar from "@/components/ui/Avatar";
 // 1. แยกส่วนที่ใช้ usePathname() ออกมาเป็น Component ย่อย
 function NavLinks() {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const role = session?.user?.role;
 
   const navItems = [
     { name: "รายวิชา", href: "/courses" },
     { name: "Track", href: "/tracks" },
-    { name: "แผนการเรียน", href: "/planner" },
+    ...(role === "student" || !role
+      ? [{ name: "แผนการเรียน", href: "/planner" }]
+      : []),
+    ...(role === "staff" ? [{ name: "Staff", href: "/staff" }] : []),
+    ...(role === "admin" ? [{ name: "Admin", href: "/admin" }] : []),
   ];
 
   return (
@@ -45,7 +51,7 @@ function NavLinks() {
   );
 }
 
-// Logged in → avatar linking to /profile, otherwise the login button
+// Logged in → avatar linking to the user's role landing page, otherwise login
 function UserMenu() {
   const { data: session, status } = useSession();
 
@@ -55,11 +61,18 @@ function UserMenu() {
 
   if (session?.user) {
     const name = session.user.name;
+    const profileHref =
+      session.user.role === "student"
+        ? "/profile"
+        : session.user.role === "staff"
+          ? "/staff"
+          : "/admin";
+
     return (
       <Link
-        href="/profile"
-        aria-label="โปรไฟล์"
-        title={name ?? "โปรไฟล์"}
+        href={profileHref}
+        aria-label={session.user.role}
+        title={name ?? session.user.role}
         className="focus-visible:ring-accent block rounded-full transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:outline-none"
       >
         <Avatar name={name} />

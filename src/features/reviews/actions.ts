@@ -61,11 +61,25 @@ export async function createReviewAction(
     return { ok: false, message: "กรุณาให้คะแนนครบทั้ง 3 ด้าน" };
   }
 
-  const token = (await auth())?.backendToken;
-  if (!token) {
+  const session = await auth();
+  if (session?.user.role !== "student") {
+    if (session) {
+      return {
+        ok: false,
+        message: "การเขียนรีวิวใช้ได้เฉพาะนักศึกษา",
+      };
+    }
     return {
       ok: false,
       message: "กรุณาเข้าสู่ระบบก่อนเขียนรีวิว",
+      signIn: true,
+    };
+  }
+  const token = session.backendToken;
+  if (!token) {
+    return {
+      ok: false,
+      message: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
       signIn: true,
     };
   }

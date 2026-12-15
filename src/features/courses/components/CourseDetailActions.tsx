@@ -8,11 +8,13 @@ import { useToast } from "@/components/ui/Toast";
 import { setCourseSavedAction } from "@/features/saved-courses/actions";
 import WriteReviewModal from "@/features/reviews/components/WriteReviewModal";
 import AddToPlanModal from "./AddToPlanModal";
+import type { UserRole } from "@/types/auth";
 import type { MyReviewStatus } from "@/types/review";
 
 type CourseDetailActionsProps = {
   courseId: number;
   courseCode: string;
+  userRole: UserRole | null;
   courseName: string;
   reviewerRealName: string;
   reviewerDisplayName: string | null;
@@ -26,6 +28,7 @@ type CourseDetailActionsProps = {
 export default function CourseDetailActions({
   courseId,
   courseCode,
+  userRole,
   courseName,
   reviewerRealName,
   reviewerDisplayName,
@@ -69,9 +72,17 @@ export default function CourseDetailActions({
       `/login?callbackUrl=${encodeURIComponent(`/courses/${courseCode}`)}`,
     );
 
+  const redirectForAccess = () => {
+    if (userRole && userRole !== "student") {
+      router.push("/forbidden");
+      return;
+    }
+    goToLogin();
+  };
+
   const toggleSaved = () => {
     if (!canSave) {
-      goToLogin();
+      redirectForAccess();
       return;
     }
     if (!savedStatusAvailable || pending) return;
@@ -128,7 +139,9 @@ export default function CourseDetailActions({
                   ? "โหลดสถานะรีวิวไม่สำเร็จ กรุณาโหลดหน้าใหม่"
                   : undefined
             }
-            onClick={() => (canSave ? setReviewOpen(true) : goToLogin())}
+            onClick={() =>
+              canSave ? setReviewOpen(true) : redirectForAccess()
+            }
           >
             <SquarePen size={16} />
             เขียนรีวิว
@@ -137,7 +150,7 @@ export default function CourseDetailActions({
         <Button
           type="button"
           className="gap-1.5"
-          onClick={() => (canSave ? setPlanOpen(true) : goToLogin())}
+          onClick={() => (canSave ? setPlanOpen(true) : redirectForAccess())}
         >
           <Plus size={16} />
           เพิ่มเข้าแผน

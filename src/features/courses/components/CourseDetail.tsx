@@ -46,7 +46,8 @@ export default async function CourseDetail({ params }: CourseDetailProps) {
   if (!course) notFound();
 
   const session = await auth();
-  const token = session?.backendToken;
+  const token =
+    session?.user.role === "student" ? session.backendToken : undefined;
   const reviewerRealName =
     [session?.user.firstName, session?.user.lastName]
       .filter(Boolean)
@@ -164,9 +165,10 @@ export default async function CourseDetail({ params }: CourseDetailProps) {
         </div>
 
         <CourseDetailActions
-          key={`${course.id}-${canSave}-${savedCourseIds !== null}-${savedCourseIds?.has(course.id) ?? false}`}
+          key={`${course.id}-${session?.user.role ?? "guest"}-${canSave}-${savedCourseIds !== null}-${savedCourseIds?.has(course.id) ?? false}`}
           courseId={course.id}
           courseCode={course.courseCode}
+          userRole={session?.user.role ?? null}
           courseName={course.nameEn}
           reviewerRealName={reviewerRealName}
           reviewerDisplayName={reviewerDisplayName}

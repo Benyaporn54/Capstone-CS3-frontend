@@ -1,6 +1,6 @@
 import "server-only";
 
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet, apiPost, getOptionalStudentAuthHeaders } from "@/lib/api";
 import { formatRelativeTime } from "@/features/planner/utils";
 import reviewsMock from "@/mocks/reviews.json";
 import {
@@ -137,7 +137,10 @@ export async function getCourseReviews(
   const data = await apiGet<ApiCourseReviews>(
     `/v1/courses/${encodeURIComponent(courseCode)}/reviews`,
     { page, size: REVIEW_PAGE_SIZE, sort },
-    { cache: "no-store" },
+    {
+      headers: await getOptionalStudentAuthHeaders(),
+      cache: "no-store",
+    },
   );
   const reviews: CourseReviewPage = {
     reviews: data.reviews.content.map(toCourseReview),
