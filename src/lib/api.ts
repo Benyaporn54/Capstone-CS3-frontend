@@ -1,3 +1,7 @@
+import "server-only";
+
+import { auth } from "@/auth";
+
 // Server-side API client. Only call from Server Components:
 // API_INTERNAL_URL is not exposed to the browser.
 
@@ -15,6 +19,37 @@ export class ApiError extends Error {
 }
 
 type QueryValue = string | number | undefined;
+
+export async function getStudentBackendToken(): Promise<string> {
+  const session = await auth();
+
+  if (!session) {
+    throw new ApiError(401, "Student sign-in required");
+  }
+
+  if (session.user.role !== "student") {
+    throw new ApiError(403, "Student role required");
+  }
+
+  if (!session.backendToken) {
+    throw new ApiError(401, "Backend session token missing");
+  }
+
+  return session.backendToken;
+}
+
+export async function getOptionalStudentAuthHeaders(): Promise<
+  HeadersInit | undefined
+> {
+  const session = await auth();
+  if (!session || session.user.role !== "student") return undefined;
+
+  if (!session.backendToken) {
+    throw new ApiError(401, "Backend session token missing");
+  }
+
+  return { Authorization: `Bearer ${session.backendToken}` };
+}
 
 export async function apiGet<T>(
   path: string,
@@ -45,13 +80,13 @@ async function apiSend<T>(
   body: unknown,
   init?: RequestInit,
 ): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
     method,
-    headers:
-      body === undefined
-        ? init?.headers
-        : { "Content-Type": "application/json", ...init?.headers },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 

@@ -1,8 +1,14 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { ApiError, apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api";
+import {
+  ApiError,
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  getStudentBackendToken,
+} from "@/lib/api";
 import { getTracks } from "@/features/tracks/api";
 import coursesMock from "@/mocks/courses.json";
 import planDetailsMock from "@/mocks/planDetails.json";
@@ -46,11 +52,9 @@ function redirectToLogin(callbackUrl: string): never {
 
 /** Authorization header จาก token ที่ BE ออกให้ตอน login (session.backendToken) */
 export async function authHeaders(): Promise<HeadersInit> {
-  const session = await auth();
-  if (!session?.backendToken) {
-    throw new ApiError(401, "No backend session token: sign in again");
-  }
-  return { Authorization: `Bearer ${session.backendToken}` };
+  return {
+    Authorization: `Bearer ${await getStudentBackendToken()}`,
+  };
 }
 
 // ---- mock store (อยู่ใน memory ของ server process, รีเซ็ตเมื่อ restart) ----
@@ -331,14 +335,10 @@ export async function deletePlan(planId: number): Promise<PlanMutationResult> {
   }
 }
 
-/**
- * ตัวเลือก Track ใน modal สร้างแผน — ดึงจาก GET /v1/tracks (API เดียวกับหน้า Track)
- * ไม่ผูกกับ USE_MOCK_PLANS เพราะ API นี้มีแล้วและไม่ต้อง login
- * ใช้ mock เฉพาะตอน USE_MOCK_API=true หรือเรียก BE ไม่ได้
- */
+/** ตัวเลือก Track ใน modal สร้างแผน — ส่ง student token ไปกับ GET /v1/tracks */
 export async function getTrackOptions(): Promise<TrackListItem[]> {
   if (process.env.USE_MOCK_API !== "true") {
-    const tracks = await getTracks();
+    const tracks = await getTracks(await getStudentBackendToken());
     if (tracks.length > 0) return tracks;
   }
   return trackOptionsMock as TrackListItem[];

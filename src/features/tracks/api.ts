@@ -1,13 +1,13 @@
 import type { TrackListItem, TrackDetailData } from "@/types/track";
+import { getOptionalStudentAuthHeaders } from "@/lib/api";
 
 export async function getTracks(token?: string): Promise<TrackListItem[]> {
   try {
-    const headers: HeadersInit = {
-      "Content-Type": "application/json",
-    };
+    const headers = new Headers(await getOptionalStudentAuthHeaders());
+    headers.set("Content-Type", "application/json");
 
     if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
+      headers.set("Authorization", `Bearer ${token}`);
     }
 
     const baseUrl = process.env.API_INTERNAL_URL ?? "http://localhost:8080";
@@ -31,12 +31,11 @@ export async function getTrackById(
   token?: string,
 ): Promise<TrackDetailData | null> {
   try {
-    const headers: HeadersInit = {
-      "Content-Type": "application/json",
-    };
+    const headers = new Headers(await getOptionalStudentAuthHeaders());
+    headers.set("Content-Type", "application/json");
 
     if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
+      headers.set("Authorization", `Bearer ${token}`);
     }
 
     const baseUrl = process.env.API_INTERNAL_URL ?? "http://localhost:8080";

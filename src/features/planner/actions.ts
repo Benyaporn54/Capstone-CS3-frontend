@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getStudentBackendToken } from "@/lib/api";
 import { getCategories, getCourses } from "@/features/courses/api";
 import {
   addCourseToPlan,
@@ -219,6 +220,7 @@ export async function searchCoursesAction(
   page: number,
   categories: string[] = [],
 ) {
+  await getStudentBackendToken();
   if (!Number.isInteger(page) || page < 0) throw new Error("Invalid page");
   if (
     !Array.isArray(categories) ||
@@ -230,6 +232,7 @@ export async function searchCoursesAction(
 }
 
 export async function getCourseCategoriesAction() {
+  await getStudentBackendToken();
   return getCategories();
 }
 

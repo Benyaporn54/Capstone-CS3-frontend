@@ -20,11 +20,25 @@ export async function setCourseSavedAction(
     return { ok: false, message: "ข้อมูลรายวิชาไม่ถูกต้อง" };
   }
 
-  const token = (await auth())?.backendToken;
-  if (!token) {
+  const session = await auth();
+  if (session?.user.role !== "student") {
+    if (session) {
+      return {
+        ok: false,
+        message: "การบันทึกรายวิชาใช้ได้เฉพาะนักศึกษา",
+      };
+    }
     return {
       ok: false,
       message: "กรุณาเข้าสู่ระบบก่อนบันทึกวิชา",
+      signIn: true,
+    };
+  }
+  const token = session.backendToken;
+  if (!token) {
+    return {
+      ok: false,
+      message: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
       signIn: true,
     };
   }

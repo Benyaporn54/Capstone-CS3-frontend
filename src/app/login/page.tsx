@@ -14,9 +14,12 @@ function LoginContent() {
   const message = searchParams.get("message");
   const error = searchParams.get("error");
   const alert =
-    error === "AccessDenied"
-      ? "กรุณาเข้าสู่ระบบด้วยบัญชี @ad.sit.kmutt.ac.th เท่านั้น"
-      : message;
+    message ||
+    (error === "AccessDenied"
+      ? "บัญชีนี้ไม่มีสิทธิ์เข้าสู่ระบบ กรุณาตรวจสอบสิทธิ์กับผู้ดูแลระบบ"
+      : error
+        ? "เข้าสู่ระบบ Microsoft ไม่สำเร็จ กรุณาลองอีกครั้ง"
+        : null);
 
   const handleMicrosoftLogin = () => {
     signIn("microsoft-entra-id", { callbackUrl });
@@ -37,7 +40,7 @@ function LoginContent() {
       {/* Title */}
       <h1 className="text-h2 text-fg">เข้าสู่ระบบ planIT</h1>
       <p className="text-body text-fg-muted mt-2">
-        ใช้บัญชี Microsoft ของคณะเพื่อสร้างแผนการเรียนและเขียนรีวิว
+        ใช้บัญชี Microsoft ที่มีสิทธิ์เข้าใช้งาน planIT
       </p>
 
       {/* Alert Message */}
@@ -65,7 +68,7 @@ function LoginContent() {
       <div className="bg-accent-soft text-label text-accent mt-4 flex w-full items-center justify-center gap-2 rounded-lg p-3">
         <Info className="h-4 w-4 shrink-0" />
         <span className="text-fg">
-          ใช้ได้เฉพาะอีเมล <strong>@ad.sit.kmutt.ac.th</strong>
+          ระบบจะตรวจสอบสิทธิ์ของบัญชีหลังเข้าสู่ระบบ
         </span>
       </div>
 

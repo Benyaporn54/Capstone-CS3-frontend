@@ -1,4 +1,4 @@
-import { ApiError, apiGet } from "@/lib/api";
+import { ApiError, apiGet, getOptionalStudentAuthHeaders } from "@/lib/api";
 import coursesMock from "@/mocks/courses.json";
 import reviewsMock from "@/mocks/reviews.json";
 import type { Page } from "@/types/common";
@@ -66,13 +66,19 @@ export async function getCourses({
     return paginateMock(courses, page, size);
   }
 
-  return apiGet<Page<CourseListItem>>("/v1/courses", {
-    page,
-    size,
-    q: q?.trim() || undefined,
-    category: categories.length > 0 ? categories.join(",") : undefined,
-    sort,
-  });
+  return apiGet<Page<CourseListItem>>(
+    "/v1/courses",
+    {
+      page,
+      size,
+      q: q?.trim() || undefined,
+      category: categories.length > 0 ? categories.join(",") : undefined,
+      sort,
+    },
+    {
+      headers: await getOptionalStudentAuthHeaders(),
+    },
+  );
 }
 
 export async function getCategories(): Promise<CourseCategory[]> {
@@ -85,7 +91,9 @@ export async function getCategories(): Promise<CourseCategory[]> {
       ).values(),
     );
   }
-  return apiGet<CourseCategory[]>("/v1/categories");
+  return apiGet<CourseCategory[]>("/v1/categories", undefined, {
+    headers: await getOptionalStudentAuthHeaders(),
+  });
 }
 
 export async function getCourseByCode(
@@ -109,6 +117,8 @@ export async function getCourseByCode(
   try {
     return await apiGet<CourseDetail>(
       `/v1/courses/${encodeURIComponent(code)}`,
+      undefined,
+      { headers: await getOptionalStudentAuthHeaders() },
     );
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
