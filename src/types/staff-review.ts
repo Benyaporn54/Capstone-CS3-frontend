@@ -1,9 +1,6 @@
-/** SCRUM-292: หน้าจัดการรีวิวของ Staff (ต่อ GET /v1/staff/reviews) */
-
 export type StaffReviewStatus =
   "PENDING" | "APPROVED" | "FLAGGED" | "HIDDEN" | "DELETED";
 
-/** สถานะที่กรองได้บนหน้า (FLAGGED ยังไม่มีอะไรตั้งค่าให้ใน R2 จึงยังไม่แสดงแท็บ) */
 export type StaffReviewFilter = "APPROVED" | "HIDDEN" | "DELETED";
 
 export const STAFF_REVIEW_FILTERS: {

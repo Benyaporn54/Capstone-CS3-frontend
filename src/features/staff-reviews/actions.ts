@@ -11,7 +11,6 @@ import { deleteReview, hideReview, unhideReview } from "./api";
 
 const ACTIONS: StaffReviewAction[] = ["hide", "unhide", "delete"];
 
-/** SCRUM-292: ซ่อน / ยกเลิกซ่อน / ลบรีวิว (hide, delete ต้องมีเหตุผล) */
 export async function moderateReviewAction(
   action: StaffReviewAction,
   reviewId: number,

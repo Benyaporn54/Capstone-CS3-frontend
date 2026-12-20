@@ -38,7 +38,6 @@ export async function getStudentBackendToken(): Promise<string> {
   return session.backendToken;
 }
 
-/** SCRUM-292: token ของ Staff สำหรับเรียก /v1/staff/** */
 export async function getStaffBackendToken(): Promise<string> {
   const session = await auth();
 
