@@ -235,7 +235,7 @@ const MOCK_MY_REVIEWS: MyReview[] = [
     difficulty: 2,
     workload: 3,
     comment: "เนื้อหาปูพื้นฐานดี งานไม่หนักมาก",
-    status: "visible",
+    status: "approved",
     writtenAt: "8 พ.ย. 2569",
   },
   {

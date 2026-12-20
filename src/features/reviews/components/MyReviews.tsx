@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import { ChevronRight, EyeOff, SquarePen } from "lucide-react";
+import { ChevronRight, EyeOff, SquarePen, Trash2 } from "lucide-react";
 import DisplayStars from "@/features/courses/components/DisplayStars";
 import type { MyReview, ReviewableCourse } from "@/types/review";
 import { getMyReviews, getReviewableCourses } from "../api";
@@ -107,7 +107,9 @@ function ReviewableRow({ course }: { course: ReviewableCourse }) {
 }
 
 function ReviewedRow({ review }: { review: MyReview }) {
-  const hidden = review.status !== "visible";
+  // pending / flagged ยังไม่ถูกใช้ใน R2 — นับเป็น "ถูกซ่อน" เพราะ Student คนอื่นมองไม่เห็นเหมือนกัน
+  const deleted = review.status === "deleted";
+  const hidden = !deleted && review.status !== "approved";
   return (
     <li>
       <Link
@@ -123,6 +125,12 @@ function ReviewedRow({ review }: { review: MyReview }) {
               <span className="bg-warning-soft text-caption text-warning inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5">
                 <EyeOff size={12} aria-hidden />
                 ถูกซ่อน
+              </span>
+            )}
+            {deleted && (
+              <span className="bg-error-soft text-caption text-error inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5">
+                <Trash2 size={12} aria-hidden />
+                ถูกลบ
               </span>
             )}
           </div>

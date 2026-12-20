@@ -74,7 +74,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
       clientSecret: process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
       issuer: MICROSOFT_ISSUER,
-      authorization: { params: { scope: "openid profile email" } },
+      authorization: {
+        // select_account: ให้ Microsoft ถามทุกครั้งว่าจะใช้บัญชีไหน (ไม่ login บัญชีล่าสุดให้อัตโนมัติ)
+        params: { scope: "openid profile email", prompt: "select_account" },
+      },
       // The default profile() downloads the Microsoft Graph photo and stores it
       // as a base64 data URL in the session cookie. That makes the cookie large
       // enough to hit "400 Request Header Or Cookie Too Large" behind nginx.
