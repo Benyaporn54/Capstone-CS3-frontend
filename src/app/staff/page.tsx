@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Flag } from "lucide-react";
 import LogoutButton from "@/components/auth/LogoutButton";
 
 export default function StaffPage() {
@@ -9,7 +11,14 @@ export default function StaffPage() {
         <p className="text-body text-fg-muted mt-3">
           พื้นที่สำหรับเจ้าหน้าที่ดำเนินงานภายใน planIT
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            href="/staff/reviews"
+            className="bg-accent text-accent-fg hover:bg-accent-hover text-body inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 font-medium transition-colors"
+          >
+            <Flag size={16} aria-hidden />
+            ไปจัดการรีวิว
+          </Link>
           <LogoutButton />
         </div>
       </section>

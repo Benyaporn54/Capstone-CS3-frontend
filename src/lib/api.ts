@@ -38,6 +38,24 @@ export async function getStudentBackendToken(): Promise<string> {
   return session.backendToken;
 }
 
+export async function getStaffBackendToken(): Promise<string> {
+  const session = await auth();
+
+  if (!session) {
+    throw new ApiError(401, "Staff sign-in required");
+  }
+
+  if (session.user.role !== "staff") {
+    throw new ApiError(403, "Staff role required");
+  }
+
+  if (!session.backendToken) {
+    throw new ApiError(401, "Backend session token missing");
+  }
+
+  return session.backendToken;
+}
+
 export async function getOptionalStudentAuthHeaders(): Promise<
   HeadersInit | undefined
 > {
@@ -136,9 +154,11 @@ export function apiPatch<T>(
   return apiSend<T>("PATCH", path, body, init);
 }
 
+/** body ไม่บังคับ — บาง endpoint รับ body ตอนลบ (เช่น เหตุผลการลบรีวิวของ Staff) */
 export function apiDelete<T = void>(
   path: string,
   init?: RequestInit,
+  body?: unknown,
 ): Promise<T> {
-  return apiSend<T>("DELETE", path, undefined, init);
+  return apiSend<T>("DELETE", path, body, init);
 }
