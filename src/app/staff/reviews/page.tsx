@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
@@ -53,7 +54,29 @@ function hrefFor(params: {
   return qs ? `${BASE_PATH}?${qs}` : BASE_PATH;
 }
 
-export default async function StaffReviewsPage({
+export default function StaffReviewsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-10">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-h1 text-fg">จัดการรีวิว</h1>
+        <p className="text-body text-fg-muted">
+          รีวิวทั้งหมดของนักศึกษา · ซ่อนหรือลบต้องใส่เหตุผลทุกครั้ง
+        </p>
+      </header>
+
+      {/* cacheComponents: ส่วนที่อ่าน searchParams / เรียก API ต้องอยู่ใน Suspense */}
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <StaffReviewsContent searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function StaffReviewsContent({
   searchParams,
 }: {
   searchParams: SearchParams;
@@ -66,84 +89,93 @@ export default async function StaffReviewsPage({
   const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-10">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h1 text-fg">จัดการรีวิว</h1>
-        <p className="text-body text-fg-muted">
-          รีวิวทั้งหมดของนักศึกษา · ซ่อนหรือลบต้องใส่เหตุผลทุกครั้ง
-        </p>
-      </header>
-
-      <section className="border-border bg-bg rounded-lg border">
-        <div className="border-border flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-center">
-          <nav
-            aria-label="กรองตามสถานะ"
-            className="bg-surface flex w-fit gap-1 rounded-md p-1"
-          >
-            {STAFF_REVIEW_FILTERS.map((filter) => {
-              const active = (filter.value ?? undefined) === status;
-              return (
-                <Link
-                  key={filter.label}
-                  href={hrefFor({
-                    status: filter.value ?? undefined,
-                    courseCode,
-                  })}
-                  aria-current={active ? "page" : undefined}
-                  className={`text-body rounded-sm px-3 py-1.5 transition-colors ${
-                    active
-                      ? "bg-bg text-fg border-border border font-medium"
-                      : "text-fg-muted hover:text-fg border border-transparent"
-                  }`}
-                >
-                  {filter.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <form
-            action={BASE_PATH}
-            method="get"
-            role="search"
-            className="flex flex-1 items-center gap-2"
-          >
-            {status && <input type="hidden" name="status" value={status} />}
-            <label className="relative flex flex-1 items-center">
-              <span className="sr-only">ค้นหารหัสวิชา</span>
-              <Search
-                size={16}
-                aria-hidden
-                className="text-fg-muted pointer-events-none absolute left-3"
-              />
-              <input
-                type="search"
-                name="courseCode"
-                defaultValue={rawCourseCode ?? ""}
-                placeholder="ค้นหารหัสวิชา เช่น INT201"
-                className="text-body bg-bg text-fg placeholder:text-fg-muted border-border focus:border-accent focus:ring-accent h-10 w-full rounded-md border pr-3.5 pl-9 transition-colors outline-none focus:ring-1"
-              />
-            </label>
-            {rawCourseCode && (
+    <section className="border-border bg-bg rounded-lg border">
+      <div className="border-border flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-center">
+        <nav
+          aria-label="กรองตามสถานะ"
+          className="bg-surface flex w-fit gap-1 rounded-md p-1"
+        >
+          {STAFF_REVIEW_FILTERS.map((filter) => {
+            const active = (filter.value ?? undefined) === status;
+            return (
               <Link
-                href={hrefFor({ status })}
-                className="text-body text-fg-muted hover:bg-hover hover:text-fg inline-flex h-10 shrink-0 items-center gap-1 rounded-md px-3 transition-colors"
+                key={filter.label}
+                href={hrefFor({
+                  status: filter.value ?? undefined,
+                  courseCode,
+                })}
+                aria-current={active ? "page" : undefined}
+                className={`text-body rounded-sm px-3 py-1.5 transition-colors ${
+                  active
+                    ? "bg-bg text-fg border-border border font-medium"
+                    : "text-fg-muted hover:text-fg border border-transparent"
+                }`}
               >
-                <X size={16} aria-hidden />
-                ล้าง
+                {filter.label}
               </Link>
-            )}
-          </form>
-        </div>
+            );
+          })}
+        </nav>
 
-        <ReviewResults
-          status={status}
-          courseCode={courseCode}
-          invalidCode={Boolean(rawCourseCode) && !courseCode}
-          page={page}
+        <form
+          action={BASE_PATH}
+          method="get"
+          role="search"
+          className="flex flex-1 items-center gap-2"
+        >
+          {status && <input type="hidden" name="status" value={status} />}
+          <label className="relative flex flex-1 items-center">
+            <span className="sr-only">ค้นหารหัสวิชา</span>
+            <Search
+              size={16}
+              aria-hidden
+              className="text-fg-muted pointer-events-none absolute left-3"
+            />
+            <input
+              type="search"
+              name="courseCode"
+              defaultValue={rawCourseCode ?? ""}
+              placeholder="ค้นหารหัสวิชา เช่น INT201"
+              className="text-body bg-bg text-fg placeholder:text-fg-muted border-border focus:border-accent focus:ring-accent h-10 w-full rounded-md border pr-3.5 pl-9 transition-colors outline-none focus:ring-1"
+            />
+          </label>
+          {rawCourseCode && (
+            <Link
+              href={hrefFor({ status })}
+              className="text-body text-fg-muted hover:bg-hover hover:text-fg inline-flex h-10 shrink-0 items-center gap-1 rounded-md px-3 transition-colors"
+            >
+              <X size={16} aria-hidden />
+              ล้าง
+            </Link>
+          )}
+        </form>
+      </div>
+
+      <ReviewResults
+        status={status}
+        courseCode={courseCode}
+        invalidCode={Boolean(rawCourseCode) && !courseCode}
+        page={page}
+      />
+    </section>
+  );
+}
+
+function ReviewsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="กำลังโหลดรายการรีวิว"
+      className="border-border bg-bg flex flex-col gap-4 rounded-lg border p-4"
+    >
+      <div className="bg-hover h-10 w-full animate-pulse rounded-md" />
+      {Array.from({ length: 3 }, (_, i) => (
+        <div
+          key={i}
+          className="bg-hover h-24 w-full animate-pulse rounded-md"
         />
-      </section>
-    </main>
+      ))}
+    </div>
   );
 }
 
