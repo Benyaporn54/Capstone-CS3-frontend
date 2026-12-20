@@ -55,6 +55,19 @@ function getBackendErrorMessage(responseBody: string): string {
   return sanitizeErrorMessage(trimmedBody).slice(0, 500);
 }
 
+/** Copy only the profile fields the UI uses, so backend additions never grow the cookie. */
+function pickUserProfile(profile: UserProfile): UserProfile {
+  return {
+    userId: profile.userId,
+    email: profile.email,
+    role: profile.role,
+    studentId: profile.studentId,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    displayName: profile.displayName,
+  };
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     MicrosoftEntraID({
@@ -62,6 +75,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       clientSecret: process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
       issuer: MICROSOFT_ISSUER,
       authorization: { params: { scope: "openid profile email" } },
+      // The default profile() downloads the Microsoft Graph photo and stores it
+      // as a base64 data URL in the session cookie. That makes the cookie large
+      // enough to hit "400 Request Header Or Cookie Too Large" behind nginx.
+      // The UI does not show the photo, so skip the extra Graph call entirely.
+      profile(profile) {
+        return {
+          id: profile.sub,
+          name: profile.name,
+          email: profile.email,
+          image: null,
+        };
+      },
     }),
   ],
   callbacks: {
@@ -129,9 +154,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
     },
 
+    // Keep the JWT (stored in the session cookie) minimal: only what the app
+    // reads. Every byte here is sent on every request as a cookie header.
     async jwt({ token, user }) {
-      if (user?.backendToken) token.backendToken = user.backendToken;
-      if (user?.profile) token.userProfile = user.profile;
+      if (user?.backendToken && user.profile) {
+        // First call after sign-in: build the token from an allowlist instead
+        // of extending the default one (which carries `picture`).
+        return {
+          sub: token.sub,
+          name: token.name,
+          email: user.profile.email,
+          backendToken: user.backendToken,
+          userProfile: pickUserProfile(user.profile),
+        };
+      }
+      // Later calls: drop fields that older sessions may still carry.
+      delete token.picture;
       return token;
     },
 
