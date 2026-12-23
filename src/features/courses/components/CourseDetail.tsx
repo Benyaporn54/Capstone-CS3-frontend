@@ -205,6 +205,10 @@ export default async function CourseDetail({ params }: CourseDetailProps) {
             initialPage={reviews}
             totalCount={summary.reviewCount}
             loadFailed={reviewBundle === null}
+            isStudent={session?.user.role === "student"}
+            studentUserId={
+              session?.user.role === "student" ? session.user.userId : undefined
+            }
             showEligibilityNotice={
               !canSave || reviewStatus?.reason === "NOT_ENROLLED"
             }

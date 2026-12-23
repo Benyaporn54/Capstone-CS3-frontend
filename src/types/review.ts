@@ -54,6 +54,34 @@ export type CreateReviewResult =
 export type LoadReviewsResult =
   { ok: true; page: CourseReviewPage } | { ok: false; message: string };
 
+export type ReviewReportReasonCode =
+  | "SPAM"
+  | "HARASSMENT"
+  | "INAPPROPRIATE"
+  | "FALSE_INFORMATION"
+  | "OTHER";
+
+export type ReviewReportResponse = {
+  reviewStatus: "FLAGGED";
+};
+
+export type ReportReviewInput = {
+  reasonCode: ReviewReportReasonCode;
+  details: string | null;
+};
+
+export type ReportReviewResult =
+  | {
+      ok: true;
+      reviewStatus: "FLAGGED";
+    }
+  | {
+      ok: false;
+      message: string;
+      alreadyReported?: boolean;
+      signIn?: boolean;
+    };
+
 export const REVIEW_COMMENT_MAX_LENGTH = 2000;
 export const REVIEW_PAGE_SIZE = 5;
 
