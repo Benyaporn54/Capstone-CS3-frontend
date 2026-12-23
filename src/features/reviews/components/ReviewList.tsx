@@ -19,6 +19,8 @@ type ReviewListProps = {
   totalCount: number;
   loadFailed?: boolean;
   showEligibilityNotice?: boolean;
+  isStudent?: boolean;
+  studentUserId?: number;
 };
 
 export default function ReviewList({
@@ -27,6 +29,8 @@ export default function ReviewList({
   totalCount,
   loadFailed = false,
   showEligibilityNotice = false,
+  isStudent = false,
+  studentUserId,
 }: ReviewListProps) {
   const [sort, setSort] = useState<ReviewSort>("latest");
   const [reviews, setReviews] = useState(initialPage.reviews);
@@ -130,7 +134,11 @@ export default function ReviewList({
         >
           {reviews.map((review) => (
             <li key={review.id}>
-              <ReviewCard review={review} />
+              <ReviewCard
+                review={review}
+                isStudent={isStudent}
+                studentUserId={studentUserId}
+              />
             </li>
           ))}
         </ul>

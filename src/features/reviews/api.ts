@@ -1,10 +1,17 @@
 import "server-only";
 
-import { apiGet, apiPost, getOptionalStudentAuthHeaders } from "@/lib/api";
+import {
+  apiGet,
+  apiPost,
+  apiPostCreated,
+  getOptionalStudentAuthHeaders,
+} from "@/lib/api";
 import { formatRelativeTime } from "@/features/planner/utils";
 import reviewsMock from "@/mocks/reviews.json";
 import {
   REVIEW_PAGE_SIZE,
+  type ReportReviewInput,
+  type ReviewReportResponse,
   type CourseReview,
   type CourseReviewBundle,
   type CourseReviewPage,
@@ -184,6 +191,27 @@ export async function createReview(
       workloadRating: input.workloadRating,
       comment: input.comment.trim() || null,
       useDisplayName: input.useDisplayName,
+    },
+    { headers: authHeaders(token) },
+  );
+}
+
+export async function reportReview(
+  token: string,
+  reviewId: number,
+  input: ReportReviewInput,
+): Promise<ReviewReportResponse> {
+  if (USE_MOCK) {
+    throw new Error(
+      "Review reports are unavailable when mock API mode is enabled",
+    );
+  }
+
+  return apiPostCreated<ReviewReportResponse>(
+    `/v1/reviews/${reviewId}/reports`,
+    {
+      reasonCode: input.reasonCode,
+      details: input.details,
     },
     { headers: authHeaders(token) },
   );

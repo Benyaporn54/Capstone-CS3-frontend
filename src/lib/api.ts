@@ -12,6 +12,7 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public backendMessage?: string,
+    public backendCode?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -97,6 +98,7 @@ async function apiSend<T>(
   path: string,
   body: unknown,
   init?: RequestInit,
+  expectedStatus?: number,
 ): Promise<T> {
   const headers = new Headers(init?.headers);
   if (body !== undefined) headers.set("Content-Type", "application/json");
@@ -110,6 +112,13 @@ async function apiSend<T>(
 
   if (!res.ok) {
     const errorBody: unknown = await res.json().catch(() => null);
+    const backendCode =
+      errorBody &&
+      typeof errorBody === "object" &&
+      "code" in errorBody &&
+      typeof errorBody.code === "string"
+        ? errorBody.code
+        : undefined;
     const backendMessage =
       errorBody &&
       typeof errorBody === "object" &&
@@ -122,6 +131,13 @@ async function apiSend<T>(
       res.status,
       backendMessage ?? `${method} ${path} failed with ${res.status}`,
       backendMessage,
+      backendCode,
+    );
+  }
+  if (expectedStatus !== undefined && res.status !== expectedStatus) {
+    throw new ApiError(
+      res.status,
+      `${method} ${path} returned unexpected status ${res.status}`,
     );
   }
 
@@ -136,6 +152,14 @@ export function apiPost<T>(
   init?: RequestInit,
 ): Promise<T> {
   return apiSend<T>("POST", path, body, init);
+}
+
+export function apiPostCreated<T>(
+  path: string,
+  body: unknown,
+  init?: RequestInit,
+): Promise<T> {
+  return apiSend<T>("POST", path, body, init, 201);
 }
 
 export function apiPut<T>(
