@@ -202,7 +202,9 @@ export async function reportReview(
   input: ReportReviewInput,
 ): Promise<ReviewReportResponse> {
   if (USE_MOCK) {
-    throw new Error("Review reports are unavailable when mock API mode is enabled");
+    throw new Error(
+      "Review reports are unavailable when mock API mode is enabled",
+    );
   }
 
   return apiPostCreated<ReviewReportResponse>(

@@ -55,11 +55,7 @@ export type LoadReviewsResult =
   { ok: true; page: CourseReviewPage } | { ok: false; message: string };
 
 export type ReviewReportReasonCode =
-  | "SPAM"
-  | "HARASSMENT"
-  | "INAPPROPRIATE"
-  | "FALSE_INFORMATION"
-  | "OTHER";
+  "SPAM" | "HARASSMENT" | "INAPPROPRIATE" | "FALSE_INFORMATION" | "OTHER";
 
 export type ReviewReportResponse = {
   reviewStatus: "FLAGGED";

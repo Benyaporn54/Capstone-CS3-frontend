@@ -202,10 +202,7 @@ export async function reportReviewAction(
           message: "คุณไม่มีสิทธิ์รายงานรีวิวนี้",
         };
       }
-      if (
-        error.status === 409 &&
-        error.backendCode === "ALREADY_REPORTED"
-      ) {
+      if (error.status === 409 && error.backendCode === "ALREADY_REPORTED") {
         return {
           ok: false,
           message: "คุณรายงานรีวิวนี้ไปแล้ว",

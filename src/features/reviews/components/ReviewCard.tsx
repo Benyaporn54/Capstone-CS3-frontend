@@ -5,10 +5,7 @@ import { Modal } from "@/components/ui/Modal";
 import RadioButton from "@/components/ui/RadioButton";
 import TextArea from "@/components/ui/TextArea";
 import { useToast } from "@/components/ui/Toast";
-import type {
-  CourseReview,
-  ReviewReportReasonCode,
-} from "@/types/review";
+import type { CourseReview, ReviewReportReasonCode } from "@/types/review";
 import DisplayStars from "@/features/courses/components/DisplayStars";
 import MetricBar from "@/features/courses/components/MetricBar";
 import { reportReviewAction } from "../actions";
@@ -39,17 +36,20 @@ export default function ReviewCard({
 }: ReviewCardProps) {
   const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [reasonCode, setReasonCode] =
-    useState<ReviewReportReasonCode | null>(null);
+  const [reasonCode, setReasonCode] = useState<ReviewReportReasonCode | null>(
+    null,
+  );
   const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [reported, setReported] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
-      return window.localStorage.getItem(
-        `${REPORT_KEY_PREFIX}${studentUserId ?? "anonymous"}:${review.id}`,
-      ) === "true";
+      return (
+        window.localStorage.getItem(
+          `${REPORT_KEY_PREFIX}${studentUserId ?? "anonymous"}:${review.id}`,
+        ) === "true"
+      );
     } catch {
       return false;
     }
@@ -221,7 +221,6 @@ export default function ReviewCard({
           )}
         </div>
       </Modal>
-
     </article>
   );
 }
