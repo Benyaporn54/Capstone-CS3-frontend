@@ -92,7 +92,7 @@ export type ReviewableCourse = {
   semester: number;
 };
 
-/** ค่าจาก BE (ตัวเล็ก) — Student เห็นเฉพาะรีวิวตัวเองที่ไม่ใช่ approved เป็น "ถูกซ่อน" / "ถูกลบ" */
+/** ค่าจาก BE (ตัวเล็ก) — Student คนอื่นเห็นเฉพาะ approved และ flagged */
 export type MyReviewStatusValue =
   "pending" | "approved" | "flagged" | "hidden" | "deleted";
 
