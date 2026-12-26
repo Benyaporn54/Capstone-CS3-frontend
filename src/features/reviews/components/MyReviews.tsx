@@ -1,9 +1,21 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import { ChevronRight, EyeOff, SquarePen, Trash2 } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  Eye,
+  EyeOff,
+  SquarePen,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 import DisplayStars from "@/features/courses/components/DisplayStars";
-import type { MyReview, ReviewableCourse } from "@/types/review";
+import type {
+  MyReview,
+  MyReviewStatusValue,
+  ReviewableCourse,
+} from "@/types/review";
 import { getMyReviews, getReviewableCourses } from "../api";
 
 export type MyReviewsData = {
@@ -106,10 +118,48 @@ function ReviewableRow({ course }: { course: ReviewableCourse }) {
   );
 }
 
+type StatusStyle = { label: string; className: string; Icon: LucideIcon };
+
+const VISIBLE_STATUS: StatusStyle = {
+  label: "แสดงอยู่",
+  className: "bg-hover text-fg-muted",
+  Icon: Eye,
+};
+
+const STATUS_STYLES: Record<MyReviewStatusValue, StatusStyle> = {
+  pending: {
+    label: "รอตรวจสอบ",
+    className: "bg-accent-soft text-accent",
+    Icon: Clock,
+  },
+  approved: VISIBLE_STATUS,
+  // Student คนอื่นยังเห็นรีวิวที่ถูกรายงาน — ใช้ป้ายเดียวกับ approved เพื่อไม่บอกผู้เขียนว่าถูกรายงาน
+  flagged: VISIBLE_STATUS,
+  hidden: {
+    label: "ถูกซ่อน",
+    className: "bg-warning-soft text-warning",
+    Icon: EyeOff,
+  },
+  deleted: {
+    label: "ถูกลบ",
+    className: "bg-error-soft text-error",
+    Icon: Trash2,
+  },
+};
+
+function StatusBadge({ status }: { status: MyReviewStatusValue }) {
+  const { label, className, Icon } = STATUS_STYLES[status];
+  return (
+    <span
+      className={`text-caption inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 ${className}`}
+    >
+      <Icon size={12} aria-hidden />
+      {label}
+    </span>
+  );
+}
+
 function ReviewedRow({ review }: { review: MyReview }) {
-  // pending / flagged ยังไม่ถูกใช้ใน R2 — นับเป็น "ถูกซ่อน" เพราะ Student คนอื่นมองไม่เห็นเหมือนกัน
-  const deleted = review.status === "deleted";
-  const hidden = !deleted && review.status !== "approved";
   return (
     <li>
       <Link
@@ -121,18 +171,7 @@ function ReviewedRow({ review }: { review: MyReview }) {
             <span className="text-caption text-fg-muted">
               {review.courseCode}
             </span>
-            {hidden && (
-              <span className="bg-warning-soft text-caption text-warning inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5">
-                <EyeOff size={12} aria-hidden />
-                ถูกซ่อน
-              </span>
-            )}
-            {deleted && (
-              <span className="bg-error-soft text-caption text-error inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5">
-                <Trash2 size={12} aria-hidden />
-                ถูกลบ
-              </span>
-            )}
+            <StatusBadge status={review.status} />
           </div>
           <p className="text-body text-fg truncate font-medium">
             {review.nameEn}
